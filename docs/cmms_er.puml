@@ -1,0 +1,141 @@
+@startuml CMMS_ER
+
+entity "Usuario" as Usuario {
+  *id : int <<PK>>
+  nombre : varchar
+  correo : varchar
+  contraseña : varchar
+  rol : varchar
+}
+
+entity "Personal" as Personal {
+  *id : int <<PK>>
+  nombre : varchar
+  foto : varchar
+  especialidad : varchar
+  nivel : int
+  documento : varchar
+  contacto : varchar
+  usuario_id : int <<FK>>  -- si tiene usuario (nivel 2)
+}
+
+entity "RegistroHoras" as RegistroHoras {
+  *id : int <<PK>>
+  fecha : date
+  horas : decimal
+  personal_id : int <<FK>>
+  orden_id : int <<FK>>
+}
+
+entity "Equipo" as Equipo {
+  *id : int <<PK>>
+  zona : varchar
+  tag : varchar
+  nombre : varchar
+  descripcion : text
+  especialidad : varchar
+  fabricante : varchar
+  modelo : varchar
+  estado : varchar
+}
+
+entity "PlanMantenimiento" as PlanMantenimiento {
+  *id : int <<PK>>
+  equipo_id : int <<FK>>
+  descripcion : text
+  tipo : varchar  -- preventivo / predictivo
+  frecuencia : varchar
+  condicion_umbral : varchar
+}
+
+entity "OrdenTrabajo" as OrdenTrabajo {
+  *id : int <<PK>>
+  equipo_id : int <<FK>>
+  plan_id : int <<FK>>  -- null si es correctiva
+  tipo : varchar
+  descripcion : text
+  estado : varchar
+  fecha_creacion : datetime
+  fecha_cierre : datetime
+  creado_por : int <<FK>> -- Usuario
+  aprobado_por : int <<FK>>
+}
+
+entity "UsoRepuesto" as UsoRepuesto {
+  *id : int <<PK>>
+  orden_id : int <<FK>>
+  repuesto_id : int <<FK>>
+  cantidad : int
+}
+
+entity "Evidencia" as Evidencia {
+  *id : int <<PK>>
+  orden_id : int <<FK>>
+  archivo : varchar
+  tipo : varchar
+}
+
+entity "Repuesto" as Repuesto {
+  *id : int <<PK>>
+  codigo : varchar
+  nombre : varchar
+  descripcion : text
+  especialidad : varchar
+  ubicacion : varchar
+  stock : int
+  unidad : varchar
+  proveedor : varchar
+}
+
+entity "MovInventario" as MovInventario {
+  *id : int <<PK>>
+  repuesto_id : int <<FK>>
+  tipo : varchar  -- entrada / salida / ajuste
+  cantidad : int
+  fecha : datetime
+}
+
+entity "HistorialOT" as HistorialOT {
+  *id : int <<PK>>
+  orden_id : int <<FK>>
+  resumen : text
+  costo : decimal
+  mtbf : decimal
+  mttr : decimal
+}
+
+entity "AnalisisRCM" as AnalisisRCM {
+  *id : int <<PK>>
+  equipo_id : int <<FK>>
+  criticidad : varchar
+  rpn : int
+}
+
+entity "FMEA_Detalle" as FMEA_Detalle {
+  *id : int <<PK>>
+  rcm_id : int <<FK>>
+  funcion : text
+  modo_falla : text
+  causa : text
+  efecto : text
+  severidad : int
+  ocurrencia : int
+  deteccion : int
+}
+
+' Relaciones principales
+Usuario ||--o{ Personal : "tiene (nivel 2)"
+Personal ||--o{ RegistroHoras : "registra"
+OrdenTrabajo ||--o{ RegistroHoras : "usa"
+Equipo ||--o{ PlanMantenimiento : "tiene"
+PlanMantenimiento ||--o{ OrdenTrabajo : "genera"
+Equipo ||--o{ OrdenTrabajo : "recibe"
+OrdenTrabajo ||--o{ UsoRepuesto : "usa"
+Repuesto ||--o{ UsoRepuesto : "provee"
+Repuesto ||--o{ MovInventario : "movimientos"
+OrdenTrabajo ||--o{ Evidencia : "contiene"
+OrdenTrabajo ||--o{ HistorialOT : "genera"
+Equipo ||--o{ AnalisisRCM : "analizado en"
+AnalisisRCM ||--o{ FMEA_Detalle : "detalla"
+
+@enduml
